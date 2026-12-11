@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05010b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305010b'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%238b5cf6' stroke-width='3' stroke-dasharray='26 10'/%3E%3Cpath d='M32 16 46 24v16L32 48 18 40V24z' fill='%232bff9a'/%3E%3C/svg%3E">
+<title>Estudo hidrogeológico</title>
+<link rel="stylesheet" href="../comum/estilo.css?v=diego3">
+<style>
+  main { max-width: 1180px; }
+  .grade4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 14px; }
+  .grade3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14px; }
+  @media (max-width: 760px) { .grade4, .grade3 { grid-template-columns: 1fr 1fr; } }
+  .s2 { grid-column: span 2; } .s4 { grid-column: 1 / -1; }
+  h3 { margin: 0 0 8px; font-size: 1rem; }
+  .painel { margin-top: 16px; }
+  table.ed { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  table.ed th { font-size: .72rem; text-transform: uppercase; color: var(--texto-2); text-align: center; padding: 4px; }
+  table.ed td { padding: 2px 3px; text-align: center; }
+  table.ed input, table.ed select { padding: 5px 6px; min-width: 0; }
+  table.ed td.calc { font-weight: 700; white-space: nowrap; }
+  table.ed td.cls { font-size: .78rem; color: var(--texto-2); }
+  .x { background: transparent; border: none; color: var(--critico); cursor: pointer; font-size: 1rem; padding: 2px 6px; }
+  .dica { font-size: .8rem; color: var(--texto-2); margin: 6px 0 0; }
+  .botoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .resumo { margin-top: 8px; font-weight: 600; color: var(--azul); }
+  .figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .fig { border: 1px dashed var(--linha); border-radius: 8px; padding: 8px; }
+  .fig img { display: none; width: 100%; max-height: 180px; object-fit: contain; background: #fff; border-radius: 4px; }
+  .fig .ph { height: 110px; display: flex; align-items: center; justify-content: center; color: var(--texto-2); font-size: .8rem; text-align: center; }
+  .fig label.btn { display: inline-block; cursor: pointer; font-size: .8rem; color: var(--azul); margin-top: 4px; }
+  .fig input[type=file] { display: none; }
+  .fig .acoes { display: flex; justify-content: space-between; align-items: center; }
+  details summary { cursor: pointer; font-weight: 600; margin: 4px 0; }
+  .chk { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+  .chk input { width: auto; }
+
+  /* ---------- estudo impresso ---------- */
+  #estudo { background: #fff; color: #111; width: 210mm; margin: 24px auto; padding: 0; box-shadow: 0 2px 10px rgba(0,0,0,.15);
+    font: 12pt/1.5 "Times New Roman", Times, serif; }
+  #estudo .pg { padding: 14mm 18mm 10mm 22mm; page-break-after: always; break-after: page; border-bottom: 1px dashed #bbb; }
+  #estudo .pg:last-child { page-break-after: auto; break-after: auto; }
+  #estudo .cabeca { text-align: center; margin-bottom: 6mm; }
+  #estudo .cabeca img { height: 17mm; }
+  #estudo .pe { margin-top: 6mm; border-top: 1px solid #1f4e79; text-align: center; font: italic 7.5pt Arial, sans-serif; color: #1f4e79; padding-top: 2px; }
+  #estudo h1 { font-size: 13pt; margin: 4mm 0 3mm; color: #111; }
+  #estudo h2 { font-size: 12pt; margin: 3mm 0 2mm; color: #111; }
+  #estudo p { text-align: justify; text-indent: 12.5mm; margin: 0 0 2.5mm; }
+  #estudo p.si { text-indent: 0; }
+  #estudo .eq { text-align: center; text-indent: 0; font-style: italic; margin: 3mm 0; }
+  #estudo table.t { border-collapse: collapse; margin: 2mm auto 1mm; font-size: 10.5pt; line-height: 1.25; }
+  #estudo table.t th, #estudo table.t td { border: 1px solid #1f4e79; padding: 3px 6px; }
+  #estudo table.t th { background: #d9e2f3; }
+  #estudo table.kv { width: 100%; }
+  #estudo table.kv td:first-child { background: #d9e2f3; font-weight: bold; width: 33%; }
+  #estudo .leg { text-align: center; text-indent: 0; font-style: italic; font-size: 9.5pt; color: #1f4e79; margin: 1mm 0 4mm; }
+  #estudo .figura { text-align: center; margin: 3mm 0 0; break-inside: avoid; }
+  #estudo .figura img { max-width: 100%; max-height: 120mm; }
+  #estudo .fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 6mm; }
+  #estudo .fotos div { text-align: center; break-inside: avoid; }
+  #estudo .fotos img { max-width: 100%; max-height: 80mm; }
+  #estudo .capa { text-align: center; padding-top: 50mm; }
+  #estudo .capa .tit { font-size: 22pt; font-weight: bold; color: #1f4e79; }
+  #estudo .capa .sub { font-style: italic; font-size: 13pt; margin-bottom: 25mm; }
+  #estudo .capa .emp { font-size: 16pt; font-weight: bold; color: #2e74b5; }
+  #estudo .capa .ref { border: 1px solid #1f4e79; width: 115mm; margin: 30mm auto 25mm; font-size: 11pt; }
+  #estudo .capa .ref div:first-child { background: #d9e2f3; font-weight: bold; padding: 2px; }
+  #estudo .assin { text-align: center; text-indent: 0; margin-top: 18mm; }
+  #estudo .pend { background: #fff200; font-weight: bold; }
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    body { background: #fff; }
+    .topo, main > *:not(#estudo), .rodape, .se-barra { display: none !important; }
+    main { padding: 0; max-width: none; }
+    #estudo { box-shadow: none; margin: 0; width: auto; }
+    #estudo .pg { border-bottom: none; }
+    #estudo .pend { background: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="cabecalho">
+    <div><h2>Estudo hidrogeológico</h2><p>Solo, nível freático, permeabilidade (carga variável — Porchet), infiltração (NBR 13969) e relatório no padrão Geoflora.</p></div>
+    <button onclick="window.print()">Imprimir / salvar em PDF</button>
+  </div>
+
+  <section class="painel">
+    <h3>1. Requerente e empreendimento</h3>
+    <div class="grade4">
+      <div class="s2"><label for="reqNome">Requerente (nome / razão social)</label><input id="reqNome" placeholder="Ex.: Fazenda Continental"></div>
+      <div><label for="reqDoc">CNPJ / CPF</label><input id="reqDoc"></div>
+      <div><label for="atividade">Atividade (opcional)</label><input id="atividade"></div>
+      <div class="s2"><label for="respNome">Responsável pelo empreendimento</label><input id="respNome"></div>
+      <div><label for="respCpf">CPF do responsável</label><input id="respCpf"></div>
+      <div><label for="cep">CEP</label><input id="cep"></div>
+      <div class="s2"><label for="endereco">Endereço</label><input id="endereco" placeholder="Estrada, número, km"></div>
+      <div><label for="bairro">Bairro / distrito</label><input id="bairro"></div>
+      <div><label for="municipio">Município – UF</label><input id="municipio" placeholder="Juína – MT"></div>
+      <div class="s2"><label for="empNome">Empreendimento</label><input id="empNome" placeholder="Igual ao requerente, se vazio"></div>
+      <div class="s2"><label for="acesso">Acesso e localização (texto)</label><input id="acesso" placeholder="A partir da sede, pela Estrada ..., até o km ..."></div>
+    </div>
+    <details style="margin-top:8px"><summary>Responsável técnico e datas</summary>
+      <div class="grade4">
+        <div class="s2"><label for="rtNome">Responsável técnico</label><input id="rtNome" value="Diego Nascimento Soares Leal"></div>
+        <div><label for="rtProf">Profissão</label><input id="rtProf" value="Engenheiro Civil"></div>
+        <div><label for="rtCrea">CREA</label><input id="rtCrea" value="MT037420"></div>
+        <div class="s2"><label for="rtEnd">Endereço</label><input id="rtEnd" value="Rua Arapongas, 01, Qd. 11, Resid. Maria de Lourdes – CEP 78074-002 – Cuiabá-MT"></div>
+        <div><label for="rtFone">Telefone</label><input id="rtFone" value="(65) 99968-0302"></div>
+        <div><label for="rtEmail">E-mail</label><input id="rtEmail" value="diegonsleal@gmail.com"></div>
+        <div><label for="rtSema">Cadastro SEMA (opcional)</label><input id="rtSema"></div>
+        <div><label for="art">ART nº (opcional)</label><input id="art"></div>
+        <div><label for="dCampo">Data dos ensaios</label><input id="dCampo" type="date"></div>
+        <div><label for="dRel">Data do relatório</label><input id="dRel" type="date"></div>
+        <div><label for="cidade">Cidade da assinatura</label><input id="cidade" value="Cuiabá"></div>
+        <div><label for="datum">Datum</label><input id="datum" value="SIRGAS 2000"></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="painel">
+    <h3>2. Furos de sondagem a trado</h3>
+    <table class="ed">
+      <thead><tr><th>Furo</th><th>Latitude</th><th>Longitude</th><th>Prof. (m)</th><th>Diâm. (pol)</th><th>N.A. (m)</th><th>Descrição do solo</th><th></th></tr></thead>
+      <tbody id="tbP"></tbody>
+    </table>
+    <div class="botoes">
+      <button type="button" class="sec" id="bMaisP">+ furo</button>
+      <label class="botao sec" style="cursor:pointer">Importar KMZ/KML<input type="file" id="fKmz" accept=".kmz,.kml" multiple style="display:none"></label>
+      <span class="dica" id="kmzMsg"></span>
+    </div>
+    <p class="dica">Coordenadas em graus decimais (-10,880556) ou GMS (10°52'50"S). N.A. vazio = furo seco. Descrição: uma camada por linha, ex.: "0,00–0,05 m: cascalho laterítico".</p>
+  </section>
+
+  <section class="painel">
+    <h3>3. Ensaios de permeabilidade — carga variável (rebaixamento)</h3>
+    <table class="ed">
+      <thead><tr><th>Ensaio</th><th>Furo</th><th>h₁ inicial (cm)</th><th>h₂ final (cm)</th><th>Tempo (min)</th><th>(s)</th><th>k (cm/s)</th><th>Classe</th><th></th></tr></thead>
+      <tbody id="tbE"></tbody>
+    </table>
+    <div class="botoes"><button type="button" class="sec" id="bMaisE">+ ensaio</button><button type="button" class="sec" id="bAutoE">Um ensaio por furo (furo cheio até esvaziar)</button></div>
+    <div class="resumo" id="kResumo"></div>
+    <p class="dica">k = r/(2·Δt) · ln[(h₁ + r/2)/(h₂ + r/2)] (Porchet). "Rebaixamento completo": h₁ = profundidade do furo em cm, h₂ = 0. O raio vem do diâmetro do furo.</p>
+  </section>
+
+  <section class="painel">
+    <h3>4. Ensaios complementares (opcionais)</h3>
+    <div class="chk"><input type="checkbox" id="usaCova"><label for="usaCova">Teste de infiltração em cova (NBR 13969, Anexo A)</label></div>
+    <div id="boxCova">
+      <table class="ed">
+        <thead><tr><th>Cova</th><th>Prof. (m)</th><th>Tempo p/ baixar 1,3 cm (min)</th><th>(s)</th><th>Cᵢ (L/m²·dia)</th><th>Faixa</th><th></th></tr></thead>
+        <tbody id="tbC"></tbody>
+      </table>
+      <div class="botoes"><button type="button" class="sec" id="bMaisC">+ cova</button></div>
+      <p class="dica">Cᵢ = 490/(t + 2,5). Se o tempo for menor que 3 min, repetir 5 vezes e lançar a 5ª medição.</p>
+    </div>
+    <div class="chk"><input type="checkbox" id="usaGran"><label for="usaGran">Análise granulométrica (laudo de laboratório)</label></div>
+    <div id="boxGran">
+      <div class="grade4">
+        <div><label for="gLab">Laboratório</label><input id="gLab"></div>
+        <div><label for="gData">Data da coleta</label><input id="gData" type="date"></div>
+        <div><label for="gAreia">Areia (%)</label><input id="gAreia"></div>
+        <div><label for="gSilte">Silte (%)</label><input id="gSilte"></div>
+        <div><label for="gArgila">Argila (%)</label><input id="gArgila"></div>
+        <div class="s2"><label for="gClasse">Classe textural</label><input id="gClasse"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="painel">
+    <h3>5. Meio físico</h3>
+    <p class="dica">Dica: peça ao Claude "pesquise geologia, solo e vegetação para as coordenadas X" e cole os textos aqui.</p>
+    <div class="grade4">
+      <div class="s2"><label for="geoUn">Unidade geológica (título)</label><input id="geoUn"></div>
+      <div class="s2"><label for="soloCl">Classe de solo (título)</label><input id="soloCl" placeholder="Ex.: Latossolo Vermelho-Amarelo Distrófico"></div>
+      <div class="s2"><label for="geoTx">Geologia (texto)</label><textarea id="geoTx" rows="5"></textarea></div>
+      <div class="s2"><label for="soloTx">Pedologia (texto)</label><textarea id="soloTx" rows="5"></textarea></div>
+      <div class="s2"><label for="vegTx">Vegetação (texto)</label><textarea id="vegTx" rows="4"></textarea></div>
+      <div class="s2"><label for="perfTx">Perfil observado em campo (texto)</label><textarea id="perfTx" rows="4" placeholder="Cor, textura, concreções, sinais de hidromorfismo…"></textarea></div>
+      <div><label for="regHid">Região hidrográfica (CEHIDRO)</label><select id="regHid"><option>Amazônica</option><option>Tocantins-Araguaia</option><option>Paraguai</option></select></div>
+      <div><label for="subBac">Sub-bacia</label><input id="subBac" placeholder="Ex.: Rio Juruena"></div>
+      <div class="s2"><label for="aqTipo">Aquífero (texto-base)</label><select id="aqTipo">
+        <option value="">— escolha para preencher o texto —</option>
+        <option value="crist">Cristalino: poroso raso sobre fraturado</option>
+        <option value="sed">Bacia sedimentar: poroso (arenitos)</option>
+        <option value="cba">Grupo Cuiabá: fraturado em metassedimentos</option>
+        <option value="alu">Sedimentos quaternários (Pantanal / aluviões)</option></select></div>
+      <div class="s4"><label for="aqTx">Hidrogeologia (texto)</label><textarea id="aqTx" rows="4"></textarea></div>
+      <div class="chk s2"><input type="checkbox" id="semDren"><label for="semDren">Sem drenagem num raio de</label><input id="raioDren" style="width:70px" value="1"> km</div>
+      <div></div><div></div>
+      <div><label for="drNome">Drenagem mais próxima</label><input id="drNome" placeholder="Córrego …"></div>
+      <div><label for="drDist">Distância</label><input id="drDist" placeholder="Ex.: 1.300 m"></div>
+      <div><label for="drDir">Direção da drenagem</label><input id="drDir" placeholder="Ex.: norte"></div>
+      <div><label for="fluxo">Fluxo subterrâneo</label><select id="fluxo"><option value="">—</option><option>Norte (N)</option><option>Nordeste (NE)</option><option>Leste (E)</option><option>Sudeste (SE)</option><option>Sul (S)</option><option>Sudoeste (SW)</option><option>Oeste (W)</option><option>Noroeste (NW)</option></select></div>
+    </div>
+  </section>
+
+  <section class="painel">
+    <h3>6. Figuras e fotos</h3>
+    <div class="figs" id="figsFixas"></div>
+    <h3 style="margin-top:14px">Relatório fotográfico</h3>
+    <div class="figs" id="figsFotos"></div>
+    <div class="botoes"><button type="button" class="sec" id="bMaisF">+ foto</button>
+      <label class="botao sec" style="cursor:pointer">Adicionar várias fotos<input type="file" id="fVarias" accept="image/*" multiple style="display:none"></label></div>
+  </section>
+
+  <section class="painel">
+    <h3>7. Conclusão</h3>
+    <div class="chk"><input type="checkbox" id="viavel" checked><label for="viavel">Incluir a frase de viabilidade (sem restrição hidrogeológica à atividade)</label></div>
+    <label for="concExtra">Texto adicional na conclusão (opcional)</label><textarea id="concExtra" rows="3"></textarea>
+  </section>
+
+  <div id="estudo"></div>
+  <p class="rodape">Desenvolvido por Eng. Civil Diego Leal — CREA-MT 37420</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="../comum/config.js?v=diego3"></script>
+<script src="../comum/supabase.js?v=diego3"></script>
+<script src="../comum/formatos.js?v=diego3"></script>
+<script>
+const $ = id => document.getElementById(id);
+let nP = 3, nE = 0, nC = 1, nF = 4;
+const num = v => { let t = String(v ?? '').trim(); if (!t) return null; if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); const n = Number(t); return Number.isFinite(n) ? n : null; };
+const fm = (n, c = 2) => n == null || !Number.isFinite(n) ? '' : n.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+function cient(k) { if (k == null || !(k > 0)) return ''; const e = Math.floor(Math.log10(k)); const m = k / 10 ** e; return `${fm(m, 2)} × 10${String(e).replace(/./g, c => SUP[c])}`; }
+const dataBr = id => $(id).value ? new Date($(id).value + 'T12:00').toLocaleDateString('pt-BR') : '';
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const extenso = id => { const v = $(id).value; if (!v) return ''; const d = new Date(v + 'T12:00'); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
+
+// ---------- coordenadas ----------
+function lerCoord(t, eLat) {
+  t = String(t || '').trim(); if (!t) return null;
+  if (/[°º'"]/.test(t)) {
+    const p = t.replace(/,/g, '.').match(/(\d+(?:\.\d+)?)/g) || [];
+    let v = (+p[0] || 0) + (+p[1] || 0) / 60 + (+p[2] || 0) / 3600;
+    if (/[SOW]/i.test(t) || t.startsWith('-')) v = -v;
+    return v;
+  }
+  return num(t);
+}
+function gms(v, eLat) {
+  if (v == null) return '';
+  const h = eLat ? (v < 0 ? 'S' : 'N') : (v < 0 ? 'W' : 'E'); let a = Math.abs(v);
+  let g = Math.floor(a), m = Math.floor((a - g) * 60), s = ((a - g) * 60 - m) * 60;
+  if (+s.toFixed(1) >= 60) { s = 0; m++; } if (m >= 60) { m = 0; g++; }
+  return `${g}°${String(m).padStart(2, '0')}'${fm(s, 1).padStart(4, '0')}" ${h}`;
+}
+function distKm(a, b) { const R = 6371, r = x => x * Math.PI / 180; const dl = r(b[0] - a[0]), dg = r(b[1] - a[1]);
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+
+// ---------- linhas editáveis ----------
+function guardar(sel) { const v = {}; document.querySelectorAll(sel + ' input, ' + sel + ' select, ' + sel + ' textarea').forEach(el => { if (el.id) v[el.id] = el.type === 'checkbox' ? el.checked : el.value; }); return v; }
+function devolver(v) { for (const [id, val] of Object.entries(v)) { const el = $(id); if (!el) continue; if (el.type === 'checkbox') el.checked = val; else el.value = val; } }
+function remover(prefixos, i, n) { for (let k = i; k < n; k++) for (const p of prefixos) { const a = $(p + k), b = $(p + (k + 1)); if (a && b) a.value = b.value; } }
+function linhasP() {
+  const v = guardar('#tbP'); let h = '';
+  for (let i = 1; i <= nP; i++) h += `<tr><td><input id="pId${i}" style="width:54px" value="F${i}"></td><td><input id="pLat${i}"></td><td><input id="pLon${i}"></td>
+    <td><input id="pProf${i}" style="width:64px" value="3,00"></td><td><input id="pDiam${i}" style="width:54px" value="6"></td><td><input id="pNa${i}" style="width:64px" placeholder="seco"></td>
+    <td><textarea id="pDesc${i}" rows="2" style="min-width:260px"></textarea></td><td><button type="button" class="x" data-p="${i}">✕</button></td></tr>`;
+  $('tbP').innerHTML = h; devolver(v);
+  document.querySelectorAll('#tbP [data-p]').forEach(b => b.onclick = () => { remover(['pId','pLat','pLon','pProf','pDiam','pNa','pDesc'], +b.dataset.p, nP); nP--; linhasP(); mudou(); });
+}
+function linhasE() {
+  const v = guardar('#tbE'); let h = '';
+  for (let i = 1; i <= nE; i++) h += `<tr><td><input id="eId${i}" style="width:54px" value="E${i}"></td><td><input id="eFuro${i}" style="width:60px"></td>
+    <td><input id="eH1${i}" style="width:74px"></td><td><input id="eH2${i}" style="width:74px" value="0"></td><td><input id="eMin${i}" style="width:60px"></td><td><input id="eSeg${i}" style="width:60px"></td>
+    <td class="calc" id="eK${i}"></td><td class="cls" id="eCl${i}"></td><td><button type="button" class="x" data-e="${i}">✕</button></td></tr>`;
+  $('tbE').innerHTML = h; devolver(v);
+  document.querySelectorAll('#tbE [data-e]').forEach(b => b.onclick = () => { remover(['eId','eFuro','eH1','eH2','eMin','eSeg'], +b.dataset.e, nE); nE--; linhasE(); mudou(); });
+}
+function linhasC() {
+  const v = guardar('#tbC'); let h = '';
+  for (let i = 1; i <= nC; i++) h += `<tr><td><input id="cId${i}" style="width:54px" value="C${i}"></td><td><input id="cProf${i}" style="width:64px"></td>
+    <td><input id="cMin${i}" style="width:70px"></td><td><input id="cSeg${i}" style="width:60px"></td><td class="calc" id="cCi${i}"></td><td class="calc" id="cFx${i}"></td>
+    <td><button type="button" class="x" data-c="${i}">✕</button></td></tr>`;
+  $('tbC').innerHTML = h; devolver(v);
+  document.querySelectorAll('#tbC [data-c]').forEach(b => b.onclick = () => { remover(['cId','cProf','cMin','cSeg'], +b.dataset.c, nC); nC--; linhasC(); mudou(); });
+}
+
+// ---------- figuras ----------
+const FIXAS = [
+  ['figReg', 'Localização regional (Google Earth, limites municipais)', 'Localização regional da área.'],
+  ['figCarta', 'Carta imagem com a locação dos furos', 'Carta imagem com a locação dos furos.'],
+  ['figGeo', 'Mapa geológico (opcional)', 'Mapa geológico da área.'],
+  ['figPed', 'Mapa pedológico (opcional)', 'Mapa pedológico da área.'],
+  ['figHid', 'Mapa de hidrografia (opcional)', 'Hidrografia local.'],
+  ['figPot', 'Mapa potenciométrico / fluxo (opcional)', 'Direção do fluxo das águas subterrâneas.']
+];
+function cartao(id, titulo, legPadrao) {
+  return `<div class="fig"><div class="ph" id="${id}Ph">${esc(titulo)}</div><img id="${id}" alt="">
+    <div class="acoes"><label class="btn">Escolher imagem<input type="file" accept="image/*" data-img="${id}"></label><button type="button" class="x" data-limpa="${id}" title="Remover imagem">✕</button></div>
+    <input id="${id}Leg" placeholder="Legenda" value="${esc(legPadrao)}"></div>`;
+}
+function montarFixas() { $('figsFixas').innerHTML = FIXAS.map(f => cartao(...f)).join(''); ligarFigs($('figsFixas')); }
+function montarFotos() {
+  const v = guardar('#figsFotos'); const imgs = {};
+  document.querySelectorAll('#figsFotos img').forEach(im => { if (im.getAttribute('src')) imgs[im.id] = im.getAttribute('src'); });
+  $('figsFotos').innerHTML = Array.from({ length: nF }, (_, k) => cartao('foto' + (k + 1), 'Foto ' + (k + 1), '')).join('');
+  devolver(v); for (const [id, s] of Object.entries(imgs)) mostrar(id, s);
+  ligarFigs($('figsFotos'));
+}
+function mostrar(id, src) { const im = $(id); if (!im) return; if (src) { im.src = src; im.style.display = 'block'; $(id + 'Ph').style.display = 'none'; } else { im.removeAttribute('src'); im.style.display = 'none'; $(id + 'Ph').style.display = 'flex'; } }
+function lerArquivo(f) { return new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); }); }
+function reduzir(src, lado = 1400, q = 0.82) {
+  return new Promise(ok => { const im = new Image(); im.onload = () => { const k = Math.min(1, lado / Math.max(im.width, im.height)); const cv = document.createElement('canvas');
+    cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', q)); }; im.onerror = () => ok(src); im.src = src; });
+}
+function ligarFigs(raiz) {
+  raiz.querySelectorAll('input[data-img]').forEach(inp => inp.onchange = async () => { const f = inp.files[0]; if (!f) return; mostrar(inp.dataset.img, await reduzir(await lerArquivo(f))); inp.value = ''; mudou(); });
+  raiz.querySelectorAll('[data-limpa]').forEach(b => b.onclick = () => { mostrar(b.dataset.limpa, null); mudou(); });
+}
+
+// ---------- cálculos ----------
+function furos() {
+  const l = [];
+  for (let i = 1; i <= nP; i++) {
+    const id = $('pId' + i).value.trim(); if (!id) continue;
+    const na = $('pNa' + i).value.trim();
+    l.push({ id, lat: lerCoord($('pLat' + i).value, true), lon: lerCoord($('pLon' + i).value, false), prof: num($('pProf' + i).value), diam: num($('pDiam' + i).value),
+      na: na && !/seco/i.test(na) ? num(na) : null, desc: $('pDesc' + i).value.trim() });
+  }
+  return l;
+}
+function classeK(k) { return k == null ? '' : k > 0.1 ? 'Alta' : k >= 1e-3 ? 'Média' : k >= 1e-5 ? 'Baixa' : k >= 1e-7 ? 'Muito baixa' : 'Praticamente impermeável'; }
+function ensaios() {
+  const F = furos(), l = [];
+  for (let i = 1; i <= nE; i++) {
+    const furo = $('eFuro' + i).value.trim(), f = F.find(x => x.id.toUpperCase() === furo.toUpperCase());
+    const h1 = num($('eH1' + i).value), h2 = num($('eH2' + i).value) ?? 0, t = (num($('eMin' + i).value) || 0) * 60 + (num($('eSeg' + i).value) || 0);
+    const r = f && f.diam ? f.diam * 2.54 / 2 : null;
+    const k = r && h1 != null && t > 0 && h1 > h2 ? r / (2 * t) * Math.log((h1 + r / 2) / (h2 + r / 2)) : null;
+    l.push({ i, id: $('eId' + i).value.trim(), furo, f, h1, h2, t, r, k, cl: classeK(k), min: num($('eMin' + i).value) || 0, seg: num($('eSeg' + i).value) || 0 });
+  }
+  return l;
+}
+const faixa = ci => ci == null ? null : ci < 20 ? 1 : ci < 40 ? 2 : ci < 60 ? 3 : ci < 90 ? 4 : 5;
+const FAIXAS = ['Rochas, argilas compactas de cor branca, cinza ou preta, variando a rochas alteradas e argilas medianamente compactas de cor avermelhada',
+  'Argilas de cor amarela, vermelha ou marrom medianamente compactas, variando a argilas pouco siltosas e/ou arenosas',
+  'Argilas arenosas e/ou siltosas, variando a areia argilosa ou silte argiloso de cor amarela, vermelha ou marrom',
+  'Areia ou silte pouco argiloso, ou solo arenoso com húmus e turfas, variando a solos constituídos predominantemente de areias e siltes',
+  'Areia bem selecionada e limpa, variando a areia grossa com cascalhos'];
+function covas() {
+  const l = [];
+  for (let i = 1; i <= nC; i++) {
+    const t = (num($('cMin' + i).value) || 0) + (num($('cSeg' + i).value) || 0) / 60;
+    const ci = t > 0 ? Math.round(490 / (t + 2.5)) : null;
+    l.push({ id: $('cId' + i).value.trim(), prof: num($('cProf' + i).value), min: num($('cMin' + i).value) || 0, seg: num($('cSeg' + i).value) || 0, t, ci, fx: faixa(ci) });
+  }
+  return l.filter(c => c.ci != null);
+}
+const tempo = (m, s) => `${Math.floor(m)} min${s ? ' ' + Math.round(s) + ' s' : ''}`;
+
+const AQ = {
+  crist: 'Do ponto de vista hidrogeológico, a área pertence ao domínio das rochas cristalinas, em que o armazenamento de água ocorre em dois meios: (i) um aquífero livre poroso, raso, contido no manto de intemperismo e nas coberturas detrito-lateríticas, recarregado diretamente pelas chuvas; e (ii) um aquífero fraturado, nas descontinuidades (fraturas e falhas) das rochas cristalinas, de produtividade baixa a moderada e dependente da interconexão das fraturas. O aquífero poroso é o meio diretamente relacionado com a infiltração de efluentes na superfície.',
+  sed: 'Do ponto de vista hidrogeológico, a área está inserida em domínio sedimentar, com aquífero do tipo poroso, livre a localmente semiconfinado, desenvolvido em arenitos e nos sedimentos inconsolidados de cobertura. A recarga ocorre por infiltração direta das chuvas nas áreas de chapada, e o fluxo se dá em direção às drenagens principais. São aquíferos de boa porosidade e permeabilidade, de produtividade moderada a alta.',
+  cba: 'Do ponto de vista hidrogeológico, a área está inserida no domínio dos metassedimentos do Grupo Cuiabá (filitos, metarenitos e metaconglomerados), em que a água subterrânea ocorre em um aquífero fraturado, condicionado pela foliação, fraturas e veios de quartzo, de produtividade baixa a moderada. Sobre ele ocorre um aquífero livre poroso, pouco espesso, no manto de alteração, recarregado diretamente pelas chuvas.',
+  alu: 'Do ponto de vista hidrogeológico, a área está inserida em domínio de sedimentos quaternários inconsolidados (areias, siltes e argilas), que formam um aquífero poroso livre, raso, com nível d’água sujeito a variações sazonais acentuadas e conexão direta com a rede de drenagem superficial.'
+};
+
+// ---------- relatório ----------
+let nFig = 0, nTab = 0;
+const pend = t => `<span class="pend">${esc(t)}</span>`;
+const val = (id, alt = 'A INFORMAR') => $(id).value.trim() ? esc($(id).value.trim()) : pend(alt);
+const LOGO = 'img/geoflora-logo.png';
+function pagina(html) {
+  return `<div class="pg"><div class="cabeca"><img src="${LOGO}" alt="Geoflora do Brasil"></div>${html}
+    <div class="pe">Rua Araponga, Quadra 11, nº 01, Residencial Maria de Lourdes, Recanto dos Pássaros – CEP 78074-002, Cuiabá/MT · Fone (65) 2129-9157 / 99968-0302</div></div>`;
+}
+const fig = (src, leg, mm = 150) => src ? `<div class="figura"><img src="${src}" style="max-width:${mm}mm"></div><p class="leg">Figura ${++nFig} – ${esc(leg)}</p>` : '';
+const tabLeg = leg => `<p class="leg">Tabela ${++nTab} – ${esc(leg)}</p>`;
+const img = id => $(id) && $(id).getAttribute('src') || '';
+function paras(t) { return String(t || '').split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean).map(s => `<p>${esc(s)}</p>`).join(''); }
+
+function desenhar() {
+  nFig = 0; nTab = 0;
+  const F = furos(), E = ensaios().filter(e => e.k != null), C = $('usaCova').checked ? covas() : [], gran = $('usaGran').checked;
+  const emp = $('empNome').value.trim() || $('reqNome').value.trim();
+  const EMP = emp ? esc(emp) : pend('EMPREENDIMENTO');
+  const mun = $('municipio').value.trim();
+  const MUN = mun ? esc(mun) : pend('MUNICÍPIO – UF');
+  const kMed = E.length ? E.reduce((s, e) => s + e.k, 0) / E.length : null;
+  const profMax = F.length ? Math.max(...F.map(f => f.prof || 0)) : null;
+  const naAch = F.filter(f => f.na != null);
+  const ciAd = C.length ? Math.min(...C.map(c => c.ci)) : null;
+  const dist = [];
+  F.forEach((a, i) => F.slice(i + 1).forEach(b => { if (a.lat != null && b.lat != null) dist.push(distKm([a.lat, a.lon], [b.lat, b.lon]) * 1000); }));
+  let h = '';
+  // capa
+  h += pagina(`<div class="capa"><div class="tit">ESTUDO HIDROGEOLÓGICO</div>
+    <div class="sub">Avaliação do Solo, Nível Freático e Permeabilidade${C.length ? ' e Infiltração' : ''}</div>
+    <div class="emp">${emp ? esc(emp.toUpperCase()) : pend('EMPREENDIMENTO')}</div><div style="margin-top:4mm;font-weight:bold">${val('respNome', '')}</div>
+    <div class="ref"><div>REFERÊNCIAS</div><div style="padding:3px">Requerente: ${val('reqNome')}<br>CNPJ/CPF: ${val('reqDoc')}<br>Município: ${MUN}${$('atividade').value.trim() ? '<br>Atividade: ' + esc($('atividade').value) : ''}</div></div>
+    <div style="font-weight:bold">${mun ? esc(mun.toUpperCase()) : pend('MUNICÍPIO')}<br>${$('dRel').value ? MESES[new Date($('dRel').value + 'T12:00').getMonth()].toUpperCase() + ' ' + $('dRel').value.slice(0, 4) : pend('MÊS/ANO')}</div></div>`);
+  // identificação + objetivo + localização
+  const kv = rows => `<table class="t kv">${rows.filter(r => r[1] !== null).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
+  const opc = id => $(id).value.trim() ? esc($(id).value.trim()) : null;
+  let s = `<h1>1 – IDENTIFICAÇÃO</h1><h2>1.1 Requerente</h2>` + kv([['Nome / Razão social', val('reqNome')], ['CNPJ / CPF', val('reqDoc')], ['Responsável', opc('respNome')], ['CPF do responsável', opc('respCpf')],
+    ['Endereço', val('endereco')], ['Bairro / Distrito', opc('bairro')], ['CEP', opc('cep')], ['Município – UF', MUN]]);
+  s += `<h2>1.2 Empreendimento</h2>` + kv([['Denominação', EMP], ['Atividade', opc('atividade')], ['Localização', val('endereco')], ['Município – UF', MUN],
+    ['Coordenadas', F[0] && F[0].lat != null ? `${gms(F[0].lat, true)} / ${gms(F[0].lon, false)}` : null]]);
+  s += `<h2>1.3 Responsável Técnico</h2>` + kv([['Nome', val('rtNome')], ['Profissão', val('rtProf')], ['CREA', val('rtCrea')], ['Cadastro SEMA', opc('rtSema')], ['ART nº', opc('art')],
+    ['Endereço', opc('rtEnd')], ['Telefone', opc('rtFone')], ['E-mail', opc('rtEmail')]]);
+  s += `<h1>2 – OBJETIVO</h1><p>O presente estudo tem por objetivo caracterizar, sob o ponto de vista hidrogeológico e hidrogeotécnico, a área do empreendimento ${EMP}, localizado no município de ${MUN}, determinando a constituição do solo, a profundidade do nível freático, o coeficiente de permeabilidade${C.length ? ', o coeficiente de infiltração' : ''}, a direção preferencial do fluxo subterrâneo e a distância da drenagem mais próxima, para subsidiar o licenciamento ambiental da atividade.</p>
+    <p>Os trabalhos de campo foram executados em ${$('dCampo').value ? dataBr('dCampo') : pend('DATA')}, com ${F.length} furo(s) de sondagem a trado até ${fm(profMax)} m de profundidade${E.length ? `, nos quais foram realizados ${E.length} ensaio(s) de permeabilidade por rebaixamento` : ''}${C.length ? ` e ${C.length} teste(s) de infiltração em cova` : ''}.</p>`;
+  s += `<h1>3 – LOCALIZAÇÃO E ACESSO</h1><p>O empreendimento localiza-se em ${val('endereco')}, no município de ${MUN}. ${$('acesso').value.trim() ? esc($('acesso').value.trim()) : pend('Descrever o acesso a partir da sede municipal.')}</p>
+    <p>Os pontos investigados têm as seguintes coordenadas geográficas (Datum ${esc($('datum').value)}):</p>
+    <table class="t"><tr><th>PONTO</th><th>LATITUDE</th><th>LONGITUDE</th></tr>${F.map(f => `<tr><td style="text-align:center">${esc(f.id)}</td><td>${f.lat != null ? gms(f.lat, true) : pend('—')}</td><td>${f.lon != null ? gms(f.lon, false) : pend('—')}</td></tr>`).join('')}</table>${tabLeg('Coordenadas dos pontos investigados.')}`;
+  s += fig(img('figReg'), $('figRegLeg').value) + fig(img('figCarta'), $('figCartaLeg').value, 140);
+  h += pagina(s);
+  // meio físico
+  s = `<h1>4 – GEOLOGIA</h1>${fig(img('figGeo'), $('figGeoLeg').value)}${$('geoUn').value.trim() ? `<h2>${esc($('geoUn').value)}</h2>` : ''}${$('geoTx').value.trim() ? paras($('geoTx').value) : `<p>${pend('Texto de geologia')}</p>`}
+    <h1>5 – PEDOLOGIA</h1>${fig(img('figPed'), $('figPedLeg').value)}${$('soloCl').value.trim() ? `<h2>${esc($('soloCl').value)}</h2>` : ''}${$('soloTx').value.trim() ? paras($('soloTx').value) : `<p>${pend('Texto de pedologia')}</p>`}${paras($('perfTx').value)}`;
+  if ($('vegTx').value.trim()) s += `<h1>6 – VEGETAÇÃO</h1>${paras($('vegTx').value)}`;
+  h += pagina(s);
+  let sec = $('vegTx').value.trim() ? 7 : 6;
+  s = `<h1>${sec} – HIDROGEOLOGIA</h1><p>Segundo o CEHIDRO (2010), o estado de Mato Grosso é dividido em três regiões hidrográficas: Amazônica, Tocantins-Araguaia e Paraguai. A área de estudo está inserida na <b>Região Hidrográfica ${esc($('regHid').value)}</b>, sub-bacia do <b>${val('subBac')}</b>.</p>
+    ${fig('img/cehidro-regioes.png', 'Divisão das regiões hidrográficas de Mato Grosso. Fonte: CEHIDRO (2010).', 90)}${fig('img/cehidro-subbacias.png', 'Divisão das sub-bacias do estado de Mato Grosso. Fonte: CEHIDRO (2010).', 105)}
+    ${$('aqTx').value.trim() ? paras($('aqTx').value) : `<p>${pend('Texto do aquífero')}</p>`}`;
+  sec++;
+  const dren = $('semDren').checked ? `Não há drenagem superficial (córregos, nascentes ou áreas úmidas) num raio de <b>${esc($('raioDren').value || '1')} km</b> em torno da área de estudo.`
+    : `A drenagem superficial mais próxima da área de estudo é o(a) <b>${val('drNome', 'nome')}</b>, situado(a) a aproximadamente <b>${val('drDist', 'distância')}</b> do empreendimento${$('drDir').value.trim() ? ', na direção ' + esc($('drDir').value) : ''}.`;
+  const FLX = $('fluxo').value ? `<b>${esc($('fluxo').value)}</b>` : pend('direção');
+  s += `<h1>${sec} – HIDROGRAFIA E FLUXO SUBTERRÂNEO</h1>${fig(img('figHid'), $('figHidLeg').value)}<p>${dren}</p>${fig(img('figPot'), $('figPotLeg').value)}
+    <p>Conforme os estudos de campo, a análise de imagens de satélite e do relevo e a geologia local, inferiu-se que a direção preferencial do fluxo do lençol freático é ${FLX}, acompanhando o caimento natural do terreno. O fluxo hídrico se faz pelo meio poroso, através dos espaços intersticiais das camadas mais superficiais do solo.</p>`;
+  h += pagina(s);
+  // investigação
+  sec++; const secInv = sec;
+  const diams = [...new Set(F.map(f => f.diam).filter(Boolean))];
+  s = `<h1>${secInv} – INVESTIGAÇÃO DE CAMPO</h1><h2>${secInv}.1 Sondagens a trado e nível freático</h2>
+    <p>A partir do nível do terreno, foram executados ${F.length} furo(s) com trado de ${diams.map(d => fm(d, d % 1 ? 1 : 0) + '" (' + fm(d * 2.54) + ' cm)').join(', ') || pend('diâmetro')} de diâmetro, até a profundidade de ${fm(profMax)} m, com o objetivo de descrever o perfil do solo, verificar a presença do lençol freático e servir de cavidade para os ensaios.</p>
+    <table class="t"><tr><th>FURO</th><th>PROF. (m)</th><th>DIÂMETRO</th><th>N.A. (m)</th><th>DESCRIÇÃO DO SOLO</th></tr>
+    ${F.map(f => `<tr><td style="text-align:center">${esc(f.id)}</td><td style="text-align:center">${fm(f.prof)}</td><td style="text-align:center">${f.diam ? fm(f.diam, f.diam % 1 ? 1 : 0) + '"' : ''}</td><td style="text-align:center">${f.na != null ? fm(f.na) : 'Seco'}</td><td>${esc(f.desc).replace(/\n/g, '<br>') || pend('descrição')}</td></tr>`).join('')}</table>${tabLeg('Profundidade, nível freático e descrição dos furos executados.')}
+    <p>${naAch.length ? `O nível d’água foi encontrado ${naAch.map(f => `a ${fm(f.na)} m no furo ${esc(f.id)}`).join('; ')}.` : `O nível d’água não foi atingido até a profundidade perfurada (${fm(profMax)} m): os furos estavam secos. Não foram observados sinais de saturação nem de hidromorfismo nas paredes dos furos.`}</p>`;
+  if (E.length) {
+    const ks = E.map(e => e.k), kmin = Math.min(...ks), kmax = Math.max(...ks), varia = kmax / kmin - 1;
+    const completo = E.every(e => e.h2 === 0 && e.f && e.f.prof && Math.abs(e.h1 - e.f.prof * 100) < 1);
+    s += `<h2>${secInv}.2 Ensaios de permeabilidade (carga variável)</h2>
+      <p>Foram realizados ensaios de permeabilidade in situ do tipo <b>rebaixamento (carga variável)</b>, acima do nível d’água, seguindo as orientações do Boletim nº 04 da ABGE – Associação Brasileira de Geologia de Engenharia (Ensaios de permeabilidade em solos: orientações para sua execução no campo).</p>
+      <p><b>Procedimento.</b> ${completo ? 'Cada furo foi preenchido com água até a boca e o nível mantido por cerca de 10 minutos para saturação do solo. Em seguida, interrompeu-se o fornecimento de água (tempo zero) e cronometrou-se o tempo necessário para o rebaixamento completo da coluna d’água até o fundo do furo, com acompanhamento do nível por trena.' : 'O furo foi preenchido com água e o nível mantido por cerca de 10 minutos para saturação do solo. Em seguida, interrompeu-se o fornecimento de água (tempo zero) e acompanhou-se o rebaixamento do nível no furo, registrando-se as alturas da coluna d’água no início e no fim do intervalo.'}</p>
+      <p><b>Cálculo.</b> O coeficiente de permeabilidade foi obtido pelo método do furo invertido (Porchet), aplicável a ensaios acima do nível freático:</p>
+      <p class="eq">k = [ r / (2 · Δt) ] · ln[ (h₁ + r/2) / (h₂ + r/2) ]</p>
+      <p class="si">em que k é o coeficiente de permeabilidade (cm/s); r, o raio do furo (cm); h₁ e h₂, as alturas da coluna d’água no início e no fim do ensaio (cm); e Δt, o tempo decorrido (s).</p>
+      <table class="t"><tr><th>ENSAIO</th><th>FURO</th><th>r (cm)</th><th>h₁ (cm)</th><th>h₂ (cm)</th><th>Δt</th><th>k (cm/s)</th></tr>
+      ${E.map(e => `<tr style="text-align:center"><td>${esc(e.id)}</td><td>${esc(e.furo)}</td><td>${fm(e.r)}</td><td>${fm(e.h1, 0)}</td><td>${fm(e.h2, 0)}</td><td>${tempo(e.min, e.seg)}</td><td>${cient(e.k)}</td></tr>`).join('')}</table>${tabLeg('Resultados dos ensaios de permeabilidade.')}
+      <table class="t"><tr><th>GRAU DE PERMEABILIDADE</th><th>k (cm/s)</th></tr><tr><td>Alta</td><td>&gt; 10⁻¹</td></tr><tr><td>Média</td><td>10⁻¹ a 10⁻³</td></tr><tr><td>Baixa</td><td>10⁻³ a 10⁻⁵</td></tr><tr><td>Muito baixa</td><td>10⁻⁵ a 10⁻⁷</td></tr><tr><td>Praticamente impermeável</td><td>&lt; 10⁻⁷</td></tr></table>${tabLeg('Grau de permeabilidade segundo Terzaghi e Peck (1967).')}
+      <p>${E.length > 1 ? `Os coeficientes obtidos variaram de ${cient(kmin)} a ${cient(kmax)} cm/s, com média de <b>${cient(kMed)} cm/s</b>` : `O coeficiente obtido foi de <b>${cient(kMed)} cm/s</b>`} (≈ ${cient(kMed / 100)} m/s), o que enquadra o solo na classe de <b>permeabilidade ${classeK(kMed).toLowerCase()}</b>${E.length > 1 && varia < 0.5 ? '. Os resultados são homogêneos entre os furos, coerentes com o perfil de solo observado' : ''}.</p>`;
+  }
+  if (C.length) {
+    const sub = E.length ? 3 : 2;
+    s += `<h2>${secInv}.${sub} Teste de infiltração (NBR 13969)</h2>
+      <p>O coeficiente de infiltração foi determinado pelo ensaio em cova cilíndrica com emprego de trado, conforme a ABNT NBR 13969:1997 (Anexo A). Raspam-se o fundo e os lados da cova e cobre-se o fundo com 5 cm de brita nº 1; as covas são mantidas cheias de água por 4 h no primeiro dia; no dia seguinte, enche-se cada cova até 19 cm e cronometra-se o tempo para o rebaixamento de 1,3 cm (de 19 cm para 17,7 cm). O coeficiente é obtido pelo gráfico da norma, que corresponde à expressão:</p>
+      <p class="eq">Cᵢ = 490 / (t + 2,5)</p><p class="si">em que Cᵢ é o coeficiente de infiltração (L/m²·dia) e t, o tempo de rebaixamento de 1,3 cm (min).</p>
+      <table class="t"><tr><th>COVA</th><th>PROF. (m)</th><th>TEMPO</th><th>Cᵢ (L/m²·dia)</th><th>FAIXA</th></tr>${C.map(c => `<tr style="text-align:center"><td>${esc(c.id)}</td><td>${fm(c.prof)}</td><td>${tempo(c.min, c.seg)}</td><td>${c.ci}</td><td>${c.fx}</td></tr>`).join('')}</table>${tabLeg('Resultados do teste de infiltração.')}
+      <table class="t" style="max-width:150mm"><tr><th>FAIXA</th><th>CONSTITUIÇÃO PROVÁVEL DO SOLO</th><th>Cᵢ (L/m²·dia)</th></tr>${FAIXAS.map((d, k) => `<tr><td style="text-align:center">${k + 1}</td><td>${d}</td><td style="text-align:center">${['< 20', '20 a 40', '40 a 60', '60 a 90', '> 90'][k]}</td></tr>`).join('')}</table>${tabLeg('Tipos de solo de acordo com o coeficiente de infiltração (NBR 13969).')}
+      <p>O coeficiente de infiltração adotado (menor valor obtido) é de <b>${ciAd} L/m²·dia</b>, correspondente à <b>faixa ${faixa(ciAd)}</b>.</p>`;
+  }
+  if (gran) {
+    const sub = 2 + (E.length ? 1 : 0) + (C.length ? 1 : 0);
+    s += `<h2>${secInv}.${sub} Análise granulométrica</h2><p>Foram coletadas amostras de solo${$('gData').value ? ' em ' + dataBr('gData') : ''} e encaminhadas ao laboratório ${val('gLab', 'laboratório')} para análise granulométrica. Os resultados constam do Anexo.</p>
+      <table class="t"><tr><th>AREIA (%)</th><th>SILTE (%)</th><th>ARGILA (%)</th><th>CLASSE TEXTURAL</th></tr><tr style="text-align:center"><td>${val('gAreia', '—')}</td><td>${val('gSilte', '—')}</td><td>${val('gArgila', '—')}</td><td>${val('gClasse', '—')}</td></tr></table>${tabLeg('Resultado da análise granulométrica.')}`;
+  }
+  h += pagina(s);
+  // fotos
+  const fotos = []; for (let k = 1; k <= nF; k++) { const src = img('foto' + k); if (src) fotos.push([src, $('foto' + k + 'Leg').value.trim() || 'Registro fotográfico da área.']); }
+  sec = secInv + 1;
+  if (fotos.length) {
+    for (let k = 0; k < fotos.length; k += 6) h += pagina(`${k ? '' : `<h1>${sec} – RELATÓRIO FOTOGRÁFICO</h1>`}<div class="fotos">${fotos.slice(k, k + 6).map(([src, leg]) => `<div><img src="${src}"><p class="leg">Figura ${++nFig} – ${esc(leg)}</p></div>`).join('')}</div>`);
+    sec++;
+  }
+  // conclusão
+  const L = 'abcdefghij'; let li = 0; const itens = [];
+  itens.push(naAch.length ? `O nível d’água foi encontrado ${naAch.map(f => `a ${fm(f.na)} m no furo ${esc(f.id)}`).join('; ')}.` : `Não foram encontrados níveis d’água até a profundidade perfurada (${fm(profMax)} m); os furos estavam secos.`);
+  if ($('soloCl').value.trim()) itens.push(`O solo da área está associado à unidade ${esc($('soloCl').value.trim())}.`);
+  if (kMed != null) itens.push(`O coeficiente de permeabilidade ${E.length > 1 ? 'médio ' : ''}é de <b>${cient(kMed)} cm/s</b>, o que corresponde à classe de permeabilidade ${classeK(kMed).toLowerCase()} (Terzaghi e Peck, 1967).`);
+  if (ciAd != null) itens.push(`O coeficiente de infiltração é de <b>${ciAd} L/m²·dia</b> (faixa ${faixa(ciAd)} da NBR 13969).`);
+  itens.push(`O fluxo hídrico subterrâneo se faz pelo meio poroso, com direção preferencial ${FLX}.`);
+  itens.push($('semDren').checked ? `Não há drenagem superficial num raio de ${esc($('raioDren').value || '1')} km da área.` : `A drenagem mais próxima (${val('drNome', 'nome')}) está a ${val('drDist', 'distância')} da área.`);
+  if (gran && $('gAreia').value) itens.push(`A análise granulométrica indicou areia ${esc($('gAreia').value)}%, silte ${esc($('gSilte').value)}% e argila ${esc($('gArgila').value)}%.`);
+  const motivos = [naAch.length ? null : `a ausência de nível d’água até ${fm(profMax)} m`, $('semDren').checked ? `a inexistência de drenagens num raio de ${esc($('raioDren').value || '1')} km` : null, kMed != null ? `a permeabilidade ${classeK(kMed).toLowerCase()} do solo` : null].filter(Boolean);
+  s = `<h1>${sec} – CONCLUSÃO</h1><p>Os resultados dos ensaios realizados no terreno do empreendimento ${EMP}, sob o ponto de vista hidrogeológico e hidrogeotécnico, permitem as seguintes conclusões:</p>
+    ${itens.map(t => `<p>${L[li++]}) ${t}</p>`).join('')}
+    <p>Todos os parâmetros apresentados neste estudo são de fundamental importância para atender às solicitações referentes ao estudo hidrogeológico, em conformidade com a legislação ambiental vigente.${$('viavel').checked ? ` Considerando ${motivos.length > 1 ? motivos.slice(0, -1).join(', ') + ' e ' + motivos.slice(-1) : motivos[0] || 'os resultados obtidos'}, a área não apresenta restrição hidrogeológica à atividade, desde que mantidos os sistemas de controle e contenção previstos no licenciamento.` : ''}</p>
+    ${paras($('concExtra').value)}<p>Sem mais para o momento, subscrevemo-nos atenciosamente.</p>
+    <p class="si" style="text-align:right">${esc($('cidade').value)}, ${$('dRel').value ? extenso('dRel') : pend('data')}.</p>
+    <div class="assin">_______________________________________<br><b>${val('rtNome')}</b><br>${esc($('rtProf').value)} – CREA ${esc($('rtCrea').value)}${$('art').value.trim() ? '<br>ART nº ' + esc($('art').value) : ''}</div>`;
+  h += pagina(s);
+  // bibliografia
+  const bib = ['ABGE – ASSOCIAÇÃO BRASILEIRA DE GEOLOGIA DE ENGENHARIA. Ensaios de permeabilidade em solos: orientações para sua execução no campo. Boletim nº 04. São Paulo: ABGE.',
+    C.length ? 'ABNT – ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. NBR 13969: Tanques sépticos – unidades de tratamento complementar e disposição final dos efluentes líquidos – projeto, construção e operação. Rio de Janeiro, 1997.' : null,
+    'CEHIDRO – CONSELHO ESTADUAL DE RECURSOS HÍDRICOS DE MATO GROSSO. Divisão hidrográfica do estado de Mato Grosso. Cuiabá: SEMA-MT, 2010.',
+    'IBGE – INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA. Mapa de solos do estado de Mato Grosso. Rio de Janeiro: IBGE, 2009.',
+    'TERZAGHI, K.; PECK, R. B. Soil mechanics in engineering practice. 2. ed. New York: John Wiley & Sons, 1967.'].filter(Boolean);
+  h += pagina(`<h1>BIBLIOGRAFIA</h1>${bib.map(b => `<p class="si">${esc(b)}</p>`).join('')}`);
+  $('estudo').innerHTML = h;
+}
+
+// ---------- atualização ----------
+function calcular() {
+  for (const e of ensaios()) { $('eK' + e.i).textContent = cient(e.k); $('eCl' + e.i).textContent = e.cl; }
+  const E = ensaios().filter(e => e.k != null);
+  $('kResumo').textContent = E.length ? `k médio = ${cient(E.reduce((s, e) => s + e.k, 0) / E.length)} cm/s — permeabilidade ${classeK(E.reduce((s, e) => s + e.k, 0) / E.length).toLowerCase()}` : '';
+  for (let i = 1; i <= nC; i++) { const t = (num($('cMin' + i).value) || 0) + (num($('cSeg' + i).value) || 0) / 60; const ci = t > 0 ? Math.round(490 / (t + 2.5)) : null; $('cCi' + i).textContent = ci ?? ''; $('cFx' + i).textContent = faixa(ci) ?? ''; }
+  $('boxCova').style.display = $('usaCova').checked ? '' : 'none';
+  $('boxGran').style.display = $('usaGran').checked ? '' : 'none';
+  desenhar();
+}
+let tmr = null;
+function mudou() { clearTimeout(tmr); tmr = setTimeout(calcular, 250); }
+
+// ---------- KMZ / KML ----------
+async function lerKml(f) {
+  if (/\.kmz$/i.test(f.name)) { const z = await JSZip.loadAsync(f); const k = Object.keys(z.files).find(n => /\.kml$/i.test(n)); return k ? z.files[k].async('string') : ''; }
+  return f.text();
+}
+$('fKmz').onchange = async () => {
+  const pts = [];
+  for (const f of $('fKmz').files) {
+    try {
+      const doc = new DOMParser().parseFromString(await lerKml(f), 'text/xml');
+      doc.querySelectorAll('Placemark').forEach(pm => { const c = pm.querySelector('Point coordinates'); if (!c) return;
+        const [lon, lat] = c.textContent.trim().split(/[\s,]+/).map(Number); pts.push({ nome: (pm.querySelector('name') || {}).textContent || '', lat, lon }); });
+    } catch (e) { $('kmzMsg').textContent = 'Não consegui ler ' + f.name; }
+  }
+  $('fKmz').value = '';
+  if (!pts.length) { $('kmzMsg').textContent = 'Nenhum ponto encontrado.'; return; }
+  pts.sort((a, b) => a.nome.localeCompare(b.nome, 'pt', { numeric: true }));
+  nP = Math.max(nP, pts.length); linhasP();
+  pts.forEach((p, k) => { const i = k + 1; $('pId' + i).value = p.nome.trim().toUpperCase() || 'F' + i; $('pLat' + i).value = gms(p.lat, true); $('pLon' + i).value = gms(p.lon, false); });
+  $('kmzMsg').textContent = `${pts.length} ponto(s) importado(s).`;
+  mudou(); $('reqNome').dispatchEvent(new Event('input', { bubbles: true }));
+};
+
+// ---------- montagem ----------
+linhasP(); linhasE(); linhasC(); montarFixas(); montarFotos();
+$('bMaisP').onclick = () => { nP++; linhasP(); mudou(); };
+$('bMaisE').onclick = () => { nE++; linhasE(); mudou(); };
+$('bMaisC').onclick = () => { nC++; linhasC(); mudou(); };
+$('bMaisF').onclick = () => { nF++; montarFotos(); mudou(); };
+$('bAutoE').onclick = () => {
+  const F = furos(); nE = F.length; linhasE();
+  F.forEach((f, k) => { const i = k + 1; $('eId' + i).value = 'E' + i; $('eFuro' + i).value = f.id; $('eH1' + i).value = f.prof ? fm(f.prof * 100, 0) : ''; $('eH2' + i).value = '0'; });
+  mudou(); $('reqNome').dispatchEvent(new Event('input', { bubbles: true }));
+};
+$('fVarias').onchange = async () => {
+  const fs = [...$('fVarias').files]; $('fVarias').value = '';
+  let livre = []; for (let k = 1; k <= nF; k++) if (!img('foto' + k)) livre.push(k);
+  while (livre.length < fs.length) { nF++; livre.push(nF); }
+  montarFotos();
+  for (let j = 0; j < fs.length; j++) mostrar('foto' + livre[j], await reduzir(await lerArquivo(fs[j])));
+  mudou();
+};
+$('aqTipo').onchange = () => { if (AQ[$('aqTipo').value] && (!$('aqTx').value.trim() || confirm('Substituir o texto de hidrogeologia pelo texto-base?'))) $('aqTx').value = AQ[$('aqTipo').value]; mudou(); };
+if (!$('dRel').value) { const d = new Date(); $('dRel').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+document.addEventListener('input', e => { if (!e.target.closest('.se-barra')) mudou(); });
+document.addEventListener('change', e => { if (!e.target.closest('.se-barra')) mudou(); });
+calcular();
+
+window.LAUDO_CFG = {
+  tipo: 'hidrogeo', nome: 'Estudo hidrogeológico',
+  titulo: () => `Estudo hidrogeológico — ${$('empNome').value || $('reqNome').value || 'sem nome'}`,
+  valor: () => null,
+  extra: () => ({ nP, nE, nC, nF }),
+  antes: d => { if (d.extra) { nP = d.extra.nP ?? nP; nE = d.extra.nE ?? nE; nC = d.extra.nC ?? nC; nF = d.extra.nF ?? nF; linhasP(); linhasE(); linhasC(); montarFotos(); } },
+  depois: () => { for (const im of document.querySelectorAll('.fig img')) if (im.getAttribute('src')) mostrar(im.id, im.getAttribute('src')); calcular(); }
+};
+</script>
+<script src="../comum/laudo-nuvem.js?v=diego3"></script>
+<script src="../comum/drive.js?v=diego3"></script>
+<script>
+Drive.botoes({ barra: '.se-barra', antesDe: '#seSalvar', alvo: '#estudo .pg', formatos: ['pdf', 'docx'], classe: '',
+  nome: () => window.LAUDO_CFG.titulo(), pasta: () => ['Estudos hidrogeológicos', document.getElementById('empNome').value || document.getElementById('reqNome').value || 'Sem nome'] });
+</script>
+</body>
+</html>

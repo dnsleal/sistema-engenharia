@@ -35,6 +35,7 @@ laudos/locacao.html   Laudo de locação (PVG, CUB, Ross-Heidecke) — formulár
 laudos/terreno.html   Laudo de terreno (comparativo direto, homogeneização) — idem
 laudos/proposta.html  Proposta técnica Geoflora (timbre, imposto por dentro) — idem
 laudos/relatorio.html Relatório de vistoria para clientes (logo editável, fotos, PDF/Word) — idem
+laudos/hidrogeologico.html Estudo hidrogeológico (furos, N.A., permeabilidade Porchet, infiltração NBR 13969, KMZ, fotos, relatório Geoflora)
 orcamento/index.html  App de orçamento (ObraCerta): planilha, BDI, curva ABC, cronograma, relatórios,
                       composições próprias, bancos de preços; "Gravar na obra" leva a planilha para a obra
                       (?id=<orçamento> abre direto; ?obra=<obra> lista e cria orçamentos daquela obra)
