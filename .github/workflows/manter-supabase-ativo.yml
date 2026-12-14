@@ -1,9 +1,9 @@
 # O plano gratuito do Supabase pausa o projeto depois de ~7 dias sem uso.
-# Este agendamento faz uma consulta leve a cada 2 dias para mantê-lo ativo.
+# Este agendamento faz uma consulta leve todo dia para mantê-lo ativo.
 name: Manter Supabase ativo
 on:
   schedule:
-    - cron: '17 11 */2 * *'   # 08:17 em Cuiabá, a cada 2 dias
+    - cron: '17 11 * * *'   # 08:17 em Cuiabá, todo dia
   workflow_dispatch: {}
 jobs:
   ping:
@@ -11,13 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Consulta ao banco
+        shell: bash
         run: |
           URL=$(grep -oP "SUPABASE_URL:\s*'\K[^']+" comum/config.js)
           KEY=$(grep -oP "SUPABASE_KEY:\s*'\K[^']+" comum/config.js)
           for t in obras processos laudos; do
             # chave publicável (sb_publishable_…) vai só no cabeçalho apikey; como Bearer ela é recusada (401)
             # e a consulta nem chega ao banco, o que não conta como uso
-            code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/rest/v1/$t?select=id&limit=1" -H "apikey: $KEY")
+            code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL/rest/v1/$t?select=id&limit=1" -H "apikey: $KEY" || true)
             echo "$t -> HTTP $code"
             [ "$code" = "200" ] || falhou=1
           done
