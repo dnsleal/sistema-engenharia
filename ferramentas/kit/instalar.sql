@@ -3,7 +3,7 @@
 -- © Eng. Civil Diego Nascimento Soares Leal — CREA-MT 37420 (ver LICENCA.md)
 -- Rodar UMA vez, num projeto Supabase NOVO e vazio. Cria tabelas, regras de
 -- acesso (RLS: cada usuário só vê os próprios dados), views, funções e a pasta
--- de arquivos (bucket 'fotos'). Gerado a partir das migrações 0001–0020.
+-- de arquivos (bucket 'fotos'). Gerado a partir das migrações 0001–0021.
 -- ============================================================================
 
 
@@ -1325,3 +1325,25 @@ alter table public.laudos add constraint laudos_tipo_check
 alter table public.laudos drop constraint laudos_tipo_check;
 alter table public.laudos add constraint laudos_tipo_check
   check (tipo in ('locacao','terreno','proposta','relatorio','spt','despesa','hidrogeo'));
+
+-- ---------------------------------------------------------------- 0021_manter_ativo.sql
+-- "Sinal de vida" para o plano gratuito do Supabase não pausar o projeto.
+-- O agendamento do GitHub (manter-supabase-ativo.yml) chama esta função sem login.
+-- Ela só grava a data/hora da última chamada numa tabela de uma linha; não lê nem expõe dados.
+create table if not exists public.batimento (
+  id  smallint primary key default 1 check (id = 1),
+  em  timestamptz not null default now(),
+  n   bigint not null default 0
+);
+alter table public.batimento enable row level security;   -- sem políticas: ninguém lê direto
+revoke all on public.batimento from anon, authenticated;
+
+create or replace function public.manter_ativo()
+returns timestamptz
+language sql security definer set search_path = '' as $$
+  insert into public.batimento (id, em, n) values (1, now(), 1)
+  on conflict (id) do update set em = now(), n = public.batimento.n + 1
+  returning em;
+$$;
+revoke execute on function public.manter_ativo() from public;
+grant execute on function public.manter_ativo() to anon, authenticated;

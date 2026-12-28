@@ -18,8 +18,8 @@ e diga a cada etapa o que foi feito.
 |---|---|
 | `site/` | O site inteiro (41 arquivos). Vai para a **raiz** do repositório no GitHub. |
 | `site/comum/config.js` | Configuração. Tem 5 marcadores `<<...>>` para preencher. |
-| `banco/migracoes/0001…0020.sql` | O banco em 20 partes, para aplicar em ordem pelo conector do Supabase. |
-| `banco/instalar.sql` | As mesmas 20 partes num arquivo só, para colar no *SQL Editor* do Supabase. |
+| `banco/migracoes/0001…0021.sql` | O banco em 21 partes, para aplicar em ordem pelo conector do Supabase. |
+| `banco/instalar.sql` | As mesmas 21 partes num arquivo só, para colar no *SQL Editor* do Supabase. |
 | `site/.github/workflows/manter-supabase-ativo.yml` | Consulta diária para o Supabase gratuito não pausar. |
 | `LEIA-ME.md` | Guia para a pessoa (mostre a ela no final). |
 
@@ -39,7 +39,7 @@ e diga a cada etapa o que foi feito.
 
 1. Crie o projeto: nome `sistema-engenharia`, região `sa-east-1` (São Paulo), plano gratuito.
    Espere o status ficar `ACTIVE_HEALTHY`.
-2. Aplique os arquivos de `banco/migracoes/` **um por um, em ordem** (0001, 0002 … 0020), cada um
+2. Aplique os arquivos de `banco/migracoes/` **um por um, em ordem** (0001, 0002 … 0021), cada um
    como uma migração com o nome do arquivo (sem `.sql`). Use o conteúdo exato do arquivo, sem mudar nada.
    Se uma parte falhar, pare e mostre o erro: não pule partes.
    *Alternativa:* se o conector não aplicar, peça para a pessoa abrir o projeto no painel do
@@ -52,7 +52,7 @@ e diga a cada etapa o que foi feito.
    select id, public, file_size_limit from storage.buckets;
    select schemaname, count(*) from pg_policies where schemaname in ('public','storage') group by 1;
    ```
-   Esperado: **19 tabelas**, **4 views**, bucket `fotos` privado com 20971520 (20 MB) e
+   Esperado: **20 tabelas**, **4 views**, bucket `fotos` privado com 20971520 (20 MB) e
    **73 políticas** em `public` + **4** em `storage`. Algumas tabelas (processos, sismob, laudos)
    são de módulos que não vêm no kit: ficam vazias e são necessárias para as ligações do banco.
    Não as apague. Rode também os avisos de segurança do Supabase (advisors) e informe se houver
