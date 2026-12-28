@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05010b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305010b'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%238b5cf6' stroke-width='3' stroke-dasharray='26 10'/%3E%3Cpath d='M32 16 46 24v16L32 48 18 40V24z' fill='%232bff9a'/%3E%3C/svg%3E">
 <title>Boletim de Medição — Sistema Integrado de Engenharia</title>
-<link rel="stylesheet" href="../comum/estilo.css?v=diego3">
+<link rel="stylesheet" href="../comum/estilo.css?v=diego4">
 <style>
   .dados-bm { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 14px; }
   .filtros { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
@@ -277,16 +277,32 @@
   <section class="aba" id="aba-fiscal">
     <div class="grade-rel">
       <section class="painel">
-        <h3>Relatório de fiscalização</h3>
-        <label for="rfTexto">Texto do relatório</label>
-        <textarea id="rfTexto" rows="14"></textarea>
+        <h3>Relatório de fiscalização técnica de serviços</h3>
+        <p class="nota" style="margin-top:0">Contrato, contratada, CNPJ, objeto, mês, valores por etapa, desconto, acumulado, saldo e a nota fiscal (aba Início) vêm da obra e do BM. Preposto, vínculo e vigência ficam lembrados para os próximos BMs.</p>
+        <div class="dados-bm">
+          <div style="grid-column:span 2"><label for="rfPreposto">Preposto / representante da contratada</label><input id="rfPreposto" placeholder="Nome do preposto"></div>
+          <div><label for="rfMes">Mês/ano de avaliação</label><input id="rfMes" placeholder="automático"></div>
+          <div><label for="rfVigIni">Vigência — início</label><input id="rfVigIni" type="date"></div>
+          <div><label for="rfVigFim">Vigência — fim</label><input id="rfVigFim" type="date"></div>
+          <div style="grid-column:span 3"><label for="rfVinculo">Serviços vinculados a (credenciamento, ata, edital…)</label><input id="rfVinculo" placeholder="Ex.: Credenciamento nº 001/2023/SEPLAG/SINFRA (em branco: &quot;do contrato&quot;)"></div>
+        </div>
+        <label for="rfExec">1. Da execução</label>
+        <textarea id="rfExec" rows="9"></textarea>
+        <label for="rfOcor">2. Ocorrências e as respectivas providências</label>
+        <textarea id="rfOcor" rows="3"></textarea>
+        <p class="nota" style="margin:2px 0 0">3. Cronograma de desembolso: nº, data e valor da nota fiscal vêm da aba Início.</p>
+        <label for="rfRes">4. Dos resultados</label>
+        <textarea id="rfRes" rows="4"></textarea>
+        <label for="rfConcl">Conclusão</label>
+        <textarea id="rfConcl" rows="4"></textarea>
         <p class="nota" id="rfInfo"></p>
-        <label class="chk-linha"><input type="checkbox" id="rfTabela" checked> Incluir a tabela do boletim por etapa</label>
+        <label class="chk-linha"><input type="checkbox" id="rfTabela"> Incluir, depois do relatório, a tabela do boletim por etapa</label>
+        <label class="chk-linha"><input type="checkbox" id="rfTimbre"> Incluir o timbre da SMS no topo</label>
         <div class="botoes-rel">
-          <button type="button" class="sec" id="rfRestaurar">Restaurar texto automático</button>
+          <button type="button" class="sec" id="rfRestaurar">Restaurar textos automáticos</button>
           <button type="button" id="rfAbrir">Abrir para imprimir / exportar</button>
         </div>
-        <p class="nota">Contratada, CNPJ, contrato, objeto, endereço, período, percentual e valor por extenso vêm da obra e do BM. Use <b>**texto**</b> para negrito. A assinatura é do fiscal técnico definido na obra; a data é a "Data dos relatórios" da aba Início.</p>
+        <p class="nota">Use <b>**texto**</b> para negrito; cada linha vira um parágrafo. A assinatura é do fiscal técnico definido na obra (nome, cargo, unidade e portaria); a data é a "Data dos relatórios" da aba Início.</p>
       </section>
       <div class="prev-rel"><div id="rfPrev"></div></div>
     </div>
@@ -396,15 +412,15 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../comum/config.js?v=diego3"></script>
-<script src="../comum/supabase.js?v=diego3"></script>
-<script src="../comum/formatos.js?v=diego3"></script>
+<script src="../comum/config.js?v=diego4"></script>
+<script src="../comum/supabase.js?v=diego4"></script>
+<script src="../comum/formatos.js?v=diego4"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="../comum/medicao.js?v=diego3"></script>
-<script src="../comum/checklist.js?v=diego3"></script>
-<script src="../comum/extenso.js?v=diego3"></script>
-<script src="../comum/relatorios-medicao.js?v=diego3"></script>
-<script src="../comum/drive.js?v=diego3"></script>
+<script src="../comum/medicao.js?v=diego4"></script>
+<script src="../comum/checklist.js?v=diego4"></script>
+<script src="../comum/extenso.js?v=diego4"></script>
+<script src="../comum/relatorios-medicao.js?v=diego4"></script>
+<script src="../comum/drive.js?v=diego4"></script>
 <script>
 const { sb } = SE;
 const $ = id => document.getElementById(id);
@@ -1141,10 +1157,18 @@ function ctxRel() { return RelMedicao.contexto(mAtual(), extra.pessoas); }
 function prepararRel() {
   if (!document.getElementById('estiloRel')) { const st = document.createElement('style'); st.id = 'estiloRel'; st.textContent = RelMedicao.CSS; document.head.appendChild(st); }
   // fiscal
-  $('rfTabela').checked = !relF.semTabela;
-  $('rfTexto').oninput = () => { relF.texto = $('rfTexto').value; sujo = true; resumo(); desenharRel(false); };
-  $('rfTabela').onchange = () => { relF.semTabela = !$('rfTabela').checked || undefined; sujo = true; desenharRel(); };
-  $('rfRestaurar').onclick = () => { delete relF.texto; sujo = true; desenharRel(); };
+  $('rfTabela').checked = !!relF.comTabela; $('rfTimbre').checked = !!relF.comTimbre;
+  $('rfTabela').onchange = () => { relF.comTabela = $('rfTabela').checked || undefined; sujo = true; desenharRel(false); };
+  $('rfTimbre').onchange = () => { relF.comTimbre = $('rfTimbre').checked || undefined; sujo = true; desenharRel(false); };
+  // campos curtos (os vazios usam o valor herdado do BM anterior ou o automático, mostrado como dica)
+  for (const [id, k] of [['rfPreposto', 'preposto'], ['rfMes', 'mes'], ['rfVigIni', 'vig_ini'], ['rfVigFim', 'vig_fim'], ['rfVinculo', 'vinculo']]) {
+    $(id).value = relF[k] || '';
+    $(id).oninput = () => { relF[k] = $(id).value.trim() || undefined; sujo = true; desenharRel(k === 'vinculo' && !relF.execucao); };
+  }
+  // textos das seções: ao editar, deixam de ser automáticos
+  for (const [id, k] of [['rfExec', 'execucao'], ['rfOcor', 'ocorrencias'], ['rfRes', 'resultados'], ['rfConcl', 'conclusao']])
+    $(id).oninput = () => { relF[k] = $(id).value; sujo = true; resumo(); desenharRel(false); };
+  $('rfRestaurar').onclick = () => { for (const k of ['execucao', 'ocorrencias', 'resultados', 'conclusao', 'texto']) delete relF[k]; sujo = true; desenharRel(); };
   $('rfAbrir').onclick = () => abrirRel('fiscal');
   // CI de encaminhamento
   const ciCampos = { ciNum: 'numero', ciData: 'data', ciPrazo: 'prazo', ciDe: 'de', ciPara: 'para', ciAssunto: 'assunto', ciRef: 'referente' };
@@ -1192,12 +1216,20 @@ function desenharRel(textos = true) {
   if (!relC.assunto) $('ciAssunto').placeholder = `Medição – ${c.obra.contratada || '________'}`;
   if (!relC.referente) $('ciRef').placeholder = RelMedicao.ciReferente(c.obra);
   if (textos) {
-    $('rfTexto').value = relF.texto || RelMedicao.textoFiscalPadrao(c);
+    $('rfExec').value = relF.execucao || RelMedicao.textoExecucaoPadrao(c);
+    $('rfOcor').value = relF.ocorrencias || RelMedicao.OCORRENCIAS_PADRAO;
+    $('rfRes').value = relF.resultados || RelMedicao.textoResultadosPadrao(c);
+    $('rfConcl').value = relF.conclusao || RelMedicao.CONCLUSAO_FISCAL_PADRAO;
     $('rgConcl').value = relG.conclusao || RelMedicao.CONCLUSAO_PADRAO;
     $('dsTexto').value = relD.texto || RelMedicao.DECLARACAO_PADRAO;
     $('ciTexto').value = relC.texto || RelMedicao.textoCIPadrao(c);
   }
-  $('rfInfo').textContent = relF.texto ? 'Texto ajustado por você (não muda mais sozinho; "Restaurar" volta ao automático).' : 'Texto automático: acompanha os dados da obra e do BM.';
+  { const aj = ['execucao', 'ocorrencias', 'resultados', 'conclusao'].filter(k => relF[k]).length;
+    $('rfInfo').textContent = aj ? `${aj} seção(ões) ajustada(s) por você (não mudam mais sozinhas; "Restaurar" volta ao automático).` : 'Textos automáticos: acompanham os dados da obra e do BM.';
+    const ph = { rfPreposto: RelMedicao.herdadoFiscal(c, 'preposto') || 'Nome do preposto', rfMes: RelMedicao.mesAvaliacao(c.bm), rfVinculo: RelMedicao.herdadoFiscal(c, 'vinculo') || 'Ex.: Credenciamento nº 001/2023/SEPLAG/SINFRA (em branco: "do contrato")' };
+    for (const [id, v] of Object.entries(ph)) $(id).placeholder = v;
+    if (!relF.vig_ini) $('rfVigIni').value = RelMedicao.herdadoFiscal(c, 'vig_ini') || c.obra.data_inicio || '';
+    if (!relF.vig_fim) $('rfVigFim').value = RelMedicao.herdadoFiscal(c, 'vig_fim') || c.obra.termino_vigente || ''; }
   $('rgInfo').textContent = relG.conclusao ? 'Conclusão ajustada por você.' : 'Conclusão padrão do modelo ({destino} vira o campo "Segue para").';
   $('dsInfo').textContent = relD.texto ? 'Texto ajustado por você ("Restaurar" volta ao padrão).' : 'Texto padrão da declaração (Lei nº 14.133/2021).';
   $('rfPrev').innerHTML = RelMedicao.htmlFiscal(c, TIMBRE);

@@ -36,14 +36,106 @@
     };
   }
 
-  // ---------------- Relatório do Fiscal ----------------
-  function textoFiscalPadrao(c) {
-    const o = c.obra;
-    const objeto = (o.objeto || o.nome || '').replace(/\.\s*$/, '');
-    const local = o.endereco && !objeto.toUpperCase().includes(o.endereco.toUpperCase().slice(0, 12)) ? `, localizada a ${o.endereco}` : '';
-    return `Cumprimentando-o cordialmente, vimos por meio desta apresentar a medição da **${o.contratada || '________'}**, **CNPJ:** ${o.cnpj_contratada || '________'}, do contrato nº ${o.num_contrato || '________'}.
+  // ---------------- Relatório de Fiscalização Técnica de Serviços (modelo 12/2026) ----------------
+  const PEQ = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'para', 'com', 'a', 'o', 'as', 'os', 'por', 'no', 'na', 'nos', 'nas']);
+  // "ADMINISTRAÇÃO LOCAL DE OBRA" → "Administração Local de Obra" (siglas curtas ficam: CEB, PVC…)
+  function titulo(t) {
+    t = String(t || '').trim();
+    const letras = t.replace(/[^A-Za-zÀ-ÿ]/g, '');
+    if (!letras || letras !== letras.toUpperCase()) return t;
+    return t.toLowerCase().split(/(\s+)/).map((w, k) => /^\s+$/.test(w) ? w
+      : (k && PEQ.has(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join('');
+  }
+  const brl = v => 'R$ ' + F.num(v || 0, 2);
+  const pc = v => F.num(v || 0, 2) + '%';
+  // dados herdados do BM anterior (preposto, vínculo, vigência) quando este BM ainda não tem
+  function herdadoFiscal(c, k) {
+    const r = c.dados.rel_fiscal || {};
+    if (r[k]) return r[k];
+    const ant = (c.M.medicoes || []).filter(m => m.numero < c.bm.numero).sort((a, b) => b.numero - a.numero);
+    for (const m of ant) { const v = m.dados && m.dados.rel_fiscal && m.dados.rel_fiscal[k]; if (v) return v; }
+    return '';
+  }
+  function mesAvaliacao(bm) {
+    if (bm.competencia) return bm.competencia.slice(5, 7) + '/' + bm.competencia.slice(0, 4);
+    const d = bm.periodo_fim || bm.periodo_inicio;
+    return d ? d.slice(5, 7) + '/' + d.slice(0, 4) : '__/____';
+  }
+  function textoExecucaoPadrao(c) {
+    const M = c.M, T = M.totais, n = Number(c.bm.numero);
+    const vinc = herdadoFiscal(c, 'vinculo');
+    const feitas = M.etapas.filter(e => e.vb > 0.004);
+    const lista = feitas.map(e => `${titulo(e.descricao)} (${brl(e.vb)})`);
+    const listaTxt = lista.length > 1 ? lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1] : (lista[0] || '');
+    const pAcum = pct(T.vacum.liquido, T.vc.liquido), pSaldo = pct(T.vsaldo.liquido, T.vc.liquido);
+    const top = M.etapas.filter(e => e.vc > 0 && e.vacum > 0.004)
+      .map(e => ({ d: titulo(e.descricao), p: e.vacum / e.vc * 100 })).sort((a, b) => b.p - a.p).slice(0, 3);
+    const topTxt = top.length ? (top.length > 1 ? top.slice(0, -1).map(t => `${t.d} (${pc(t.p)})`).join(', ') + ' e ' : '')
+      + `${top[top.length - 1].d} (${pc(top[top.length - 1].p)})` : '';
+    let t = `Os serviços foram executados no período de ${periodoTexto(c.bm)}, conforme a planilha orçamentária, os projetos e as especificações ${vinc ? `vinculados ao ${vinc}` : 'do contrato'}, e foram aferidos pela fiscalização no Boletim de Medição nº ${String(n).padStart(2, '0')} (${n}ª medição).`;
+    if (lista.length) t += `\nNesta medição foram executados os seguintes serviços: ${listaTxt}, totalizando ${brl(T.vb.bruto)}.`;
+    t += M.desconto
+      ? ` Aplicado o desconto contratual de ${F.num(M.desconto, 2)}% (${brl(T.vb.desconto)}), o valor da medição é de ${brl(T.vb.liquido)} (${Extenso.reais(T.vb.liquido)}), equivalente a ${pc(c.pctBM)} do valor contratado.`
+      : ` O valor da medição é de ${brl(T.vb.liquido)} (${Extenso.reais(T.vb.liquido)}), equivalente a ${pc(c.pctBM)} do valor contratado.`;
+    if (M.reajuste) t += ` Acrescido o reajuste de ${F.num(c.bm.reajuste_pct, 2)}% (${brl(M.reajuste)}), o valor desta medição é de ${brl(c.valorBM)} (${Extenso.reais(c.valorBM)}).`;
+    t += `\nCom esta medição, o valor acumulado executado passa a ${brl(T.vacum.liquido)}, correspondente a ${pc(pAcum)} do valor do contrato${M.desconto ? ' com desconto' : ''} (${brl(T.vc.liquido)}), restando saldo contratual de ${brl(T.vsaldo.liquido)} (${pc(pSaldo)}).`;
+    if (topTxt) t += ` ${top.length > 1 ? 'Os itens com maior avanço acumulado são' : 'O item com maior avanço acumulado é'} ${topTxt}.`;
+    return t;
+  }
+  const OCORRENCIAS_PADRAO = 'Não foram registradas, no período, ocorrências que demandassem notificação ou outras providências junto à contratada. Os serviços medidos foram conferidos pela fiscalização e correspondem ao executado.';
+  function textoResultadosPadrao(c) {
+    const T = c.M.totais, pAcum = pct(T.vacum.liquido, T.vc.liquido);
+    const obra = c.obra.nome || 'obra';
+    return `Não há pendências a sanar referentes aos serviços medidos no período. A contratada vem cumprindo as obrigações pactuadas no contrato, e a obra segue em andamento, com ${pc(pAcum)} do valor contratado executado até esta medição. Manifesto interesse na manutenção do contrato, necessário à conclusão ${/^(a|o)\s/i.test(obra) ? 'd' + obra : 'da obra ' + obra}.`;
+  }
+  const CONCLUSAO_FISCAL_PADRAO = 'Na função de Fiscal Técnico deste contrato, considerando os aspectos em que é possível à Administração empreender a fiscalização técnica, CONCLUO pela regularidade da atuação da empresa no que tange ao cumprimento de suas obrigações com relação ao objeto do contrato e de acordo com o termo de referência, edital e seus anexos o que o faço na forma do § 3º do art. 8º da Lei nº 14.133 e do Decreto Municipal 10.070/2024.';
+  // compatibilidade com chamadas antigas
+  function textoFiscalPadrao(c) { return textoExecucaoPadrao(c); }
 
-Conforme consta nas planilhas de execução de ${objeto}${local}, foram executados no período de ${periodoTexto(c.bm)}. Sendo o percentual executado de ${F.num(c.pctBM, 2)}% dos serviços contratado, equivalente **a R$ ${F.num(c.valorBM, 2)}** (${Extenso.maiuscula(Extenso.reais(c.valorBM))}).`;
+  function htmlFiscal(c, timbre) {
+    const o = c.obra, bm = c.bm, r = c.dados.rel_fiscal || {};
+    const vi = r.vig_ini || herdadoFiscal(c, 'vig_ini') || o.data_inicio, vf = r.vig_fim || herdadoFiscal(c, 'vig_fim') || o.termino_vigente;
+    const preposto = herdadoFiscal(c, 'preposto');
+    const objeto = (o.objeto || o.nome || '').replace(/\.\s*$/, '');
+    const local = o.endereco && !objeto.toUpperCase().includes(o.endereco.toUpperCase().slice(0, 12)) ? `, localizada na ${o.endereco}` : '';
+    const linhas = t => String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${rico(x)}</p>`).join('');
+    const nfs = (r.nfs && r.nfs.length ? r.nfs : [{ numero: bm.nf_numero, data: bm.nf_data, valor: bm.nf_valor }])
+      .filter(x => x.numero || x.data || x.valor != null);
+    const quem = c.fiscal;
+    const cargo = `${(quem && quem.cargo) || 'Fiscal Técnico do Contrato'} nº ${o.num_contrato || '________'}`;
+    return `<div class="rm folha fiscal2">
+      ${timbre && r.comTimbre ? `<div class="timbre"><img src="${timbre}" alt="Prefeitura de Cuiabá — Secretaria de Saúde"></div>` : ''}
+      <table class="g rf">
+        <tr class="verde"><td colspan="2">RELATÓRIO DE FISCALIZAÇÃO TÉCNICA DE SERVIÇOS<div class="sub">Preenchimento pelo Fiscal Técnico do Contrato</div></td></tr>
+        <tr><td>Contrato nº ${E(o.num_contrato || '________')}</td><td>Vigência do Contrato: ${vi ? data(vi) : '__/__/____'} a ${vf ? data(vf) : '__/__/____'}</td></tr>
+        <tr><td colspan="2">Contratada: ${E(o.contratada || '________')}${o.cnpj_contratada ? ' – CNPJ ' + E(o.cnpj_contratada) : ''}</td></tr>
+        <tr><td colspan="2" class="just">Objeto do Contrato: ${E(objeto + local)}.</td></tr>
+        <tr><td colspan="2">Preposto/Representante da Contratada: ${E(preposto || '________')}</td></tr>
+        <tr><td colspan="2">Mês/Ano de avaliação: ${E(r.mes || mesAvaliacao(bm))}</td></tr>
+        <tr><td colspan="2" class="sec">1. Da execução:</td></tr>
+        <tr><td colspan="2" class="just txt">${linhas(r.execucao || textoExecucaoPadrao(c))}</td></tr>
+        <tr><td colspan="2" class="sec">2. Ocorrências e as respectivas providências:</td></tr>
+        <tr><td colspan="2" class="just txt">${linhas(r.ocorrencias || OCORRENCIAS_PADRAO)}</td></tr>
+        <tr><td colspan="2" class="sec">3. Cronograma de desembolso - Pagamento de notas fiscais/faturas</td></tr>
+        <tr><td colspan="2" style="padding:0">
+          <table class="nf"><tr><th>Nº NOTA FISCAL</th><th>DATA DA NOTA FISCAL</th><th>VALOR TOTAL</th></tr>
+          ${nfs.length ? nfs.map(x => `<tr><td>${E(x.numero || '')}</td><td>${x.data ? data(x.data) : ''}</td><td>${x.valor != null && x.valor !== '' ? brl(x.valor) : ''}</td></tr>`).join('')
+            : '<tr><td>&nbsp;</td><td></td><td></td></tr>'}</table></td></tr>
+        <tr><td colspan="2" class="sec">4. Dos resultados:</td></tr>
+        <tr><td colspan="2" class="just txt">${linhas(r.resultados || textoResultadosPadrao(c))}</td></tr>
+        <tr class="secao"><td colspan="2">CONCLUSÃO</td></tr>
+        <tr><td colspan="2" class="just concl">${linhas(r.conclusao || CONCLUSAO_FISCAL_PADRAO)}
+          <p class="dt">Cuiabá, ${bm.data_relatorio ? dataExtenso(bm.data_relatorio) : '____ de __________ de ______'}.</p>
+          <div class="ass2">
+            <div>_________________________________</div>
+            ${quem ? `<div><b>${E(quem.nome)}</b></div>` : '<div><i>Fiscal técnico não definido na obra</i></div>'}
+            <div>${E(cargo)}</div>
+            ${quem && quem.unidade ? `<div>Unidade: ${E(quem.unidade)}</div>` : ''}
+            ${quem && quem.portaria ? `<div>${E(quem.portaria)}</div>` : ''}
+          </div></td></tr>
+      </table>
+      ${r.comTabela ? tabelaBoletim(c) : ''}
+    </div>`;
   }
 
   function tabelaBoletim(c) {
@@ -76,19 +168,6 @@ Conforme consta nas planilhas de execução de ${objeto}${local}, foram executad
       <div><b>${E(p.nome)}</b></div><div>${E(funcao)}</div>${extra || ''}
       ${p.unidade ? `<div>Unidade: ${E(p.unidade)}</div>` : ''}${p.portaria ? `<div>${E(p.portaria)}</div>` : ''}
       <div class="ass-el">(Assinado eletronicamente)</div></div>`;
-  }
-
-  function htmlFiscal(c, timbre) {
-    const r = c.dados.rel_fiscal || {};
-    const texto = r.texto || textoFiscalPadrao(c);
-    return `<div class="rm folha">
-      ${timbre ? `<div class="timbre"><img src="${timbre}" alt="Prefeitura de Cuiabá — Secretaria de Saúde"></div>` : ''}
-      <h1>RELATÓRIO DE FISCALIZAÇÃO</h1>
-      <div class="texto">${paragrafos(texto)}</div>
-      ${r.semTabela ? '' : tabelaBoletim(c)}
-      ${c.bm.data_relatorio ? `<p class="data">Cuiabá-MT, ${new Date(c.bm.data_relatorio + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>` : ''}
-      ${assinatura(c.fiscal, `${(c.fiscal && c.fiscal.cargo) || 'Fiscal Técnico do Contrato'} Nº ${c.obra.num_contrato || ''}`)}
-    </div>`;
   }
 
   // ---------------- CI de encaminhamento da medição (checklist 1.1) ----------------
@@ -261,6 +340,17 @@ c) Cópia da Nota Fiscal devidamente atestada;`;
   .rm .assin .ass-el { font-style: italic; }
   .rm.gestor { font-size: 9.5pt; }
   .rm table.g td { border: 1px solid #333; padding: 5px 7px; vertical-align: middle; }
+  .rm.fiscal2 { font-family: Calibri, Carlito, Arial, sans-serif; font-size: 10pt; line-height: 1.35; }
+  .rm table.rf tr.verde td { background: #00b050; font-size: 13pt; padding: 7px 6px 5px; }
+  .rm table.rf tr.verde .sub { font-size: 8pt; font-weight: 700; margin-top: 3px; }
+  .rm table.rf td { padding: 4px 6px; }
+  .rm table.rf td.txt p { margin: 0; } .rm table.rf td.concl p { margin: 0 0 6px; }
+  .rm table.rf td.sec { font-weight: 400; }
+  .rm table.rf td.concl .dt { margin-top: 10px; }
+  .rm table.rf .ass2 { margin-top: 26px; line-height: 1.3; }
+  .rm table.nf { width: 100%; border-collapse: collapse; }
+  .rm table.nf th, .rm table.nf td { border: 0; border-right: 1px solid #333; border-bottom: 1px solid #333; padding: 4px 6px; text-align: center; font-size: 9.5pt; }
+  .rm table.nf th { font-weight: 700; } .rm table.nf tr:last-child td { border-bottom: 0; } .rm table.nf th:last-child, .rm table.nf td:last-child { border-right: 0; }
   .rm table.g tr.verde td { background: #0b9447; color: #fff; text-align: center; font-weight: 700; font-size: 11pt; padding: 10px; }
   .rm table.g tr.secao td { text-align: center; font-weight: 700; }
   .rm table.g td.just { text-align: justify; }
@@ -269,5 +359,5 @@ c) Cópia da Nota Fiscal devidamente atestada;`;
   .rm table.anex td.concl .assin { margin-top: 26px; text-align: left; } .rm table.anex td.concl .assin .linha { margin: 0 0 4px; width: 55%; }
   `;
 
-  window.RelMedicao = { contexto, textoFiscalPadrao, htmlFiscal, htmlGestor, htmlSaldo, htmlCI, textoCIPadrao, ciReferente, CI_DE, CI_PARA, CSS, CONCLUSAO_PADRAO, DECLARACAO_PADRAO, ANEXADOS, ASSINANTES, periodoTexto };
+  window.RelMedicao = { contexto, textoFiscalPadrao, textoExecucaoPadrao, textoResultadosPadrao, OCORRENCIAS_PADRAO, CONCLUSAO_FISCAL_PADRAO, herdadoFiscal, mesAvaliacao, htmlFiscal, htmlGestor, htmlSaldo, htmlCI, textoCIPadrao, ciReferente, CI_DE, CI_PARA, CSS, CONCLUSAO_PADRAO, DECLARACAO_PADRAO, ANEXADOS, ASSINANTES, periodoTexto };
 })();
