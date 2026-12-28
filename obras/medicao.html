@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05010b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305010b'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%238b5cf6' stroke-width='3' stroke-dasharray='26 10'/%3E%3Cpath d='M32 16 46 24v16L32 48 18 40V24z' fill='%232bff9a'/%3E%3C/svg%3E">
 <title>Boletim de Medição — Sistema Integrado de Engenharia</title>
-<link rel="stylesheet" href="../comum/estilo.css?v=diego4">
+<link rel="stylesheet" href="../comum/estilo.css?v=diego5">
 <style>
   .dados-bm { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 14px; }
   .filtros { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
@@ -297,7 +297,7 @@
         <textarea id="rfConcl" rows="4"></textarea>
         <p class="nota" id="rfInfo"></p>
         <label class="chk-linha"><input type="checkbox" id="rfTabela"> Incluir, depois do relatório, a tabela do boletim por etapa</label>
-        <label class="chk-linha"><input type="checkbox" id="rfTimbre"> Incluir o timbre da SMS no topo</label>
+        <label class="chk-linha"><input type="checkbox" id="rfTimbre" checked> Timbre da Prefeitura/SMS no topo</label>
         <div class="botoes-rel">
           <button type="button" class="sec" id="rfRestaurar">Restaurar textos automáticos</button>
           <button type="button" id="rfAbrir">Abrir para imprimir / exportar</button>
@@ -412,15 +412,15 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../comum/config.js?v=diego4"></script>
-<script src="../comum/supabase.js?v=diego4"></script>
-<script src="../comum/formatos.js?v=diego4"></script>
+<script src="../comum/config.js?v=diego5"></script>
+<script src="../comum/supabase.js?v=diego5"></script>
+<script src="../comum/formatos.js?v=diego5"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="../comum/medicao.js?v=diego4"></script>
-<script src="../comum/checklist.js?v=diego4"></script>
-<script src="../comum/extenso.js?v=diego4"></script>
-<script src="../comum/relatorios-medicao.js?v=diego4"></script>
-<script src="../comum/drive.js?v=diego4"></script>
+<script src="../comum/medicao.js?v=diego5"></script>
+<script src="../comum/checklist.js?v=diego5"></script>
+<script src="../comum/extenso.js?v=diego5"></script>
+<script src="../comum/relatorios-medicao.js?v=diego5"></script>
+<script src="../comum/drive.js?v=diego5"></script>
 <script>
 const { sb } = SE;
 const $ = id => document.getElementById(id);
@@ -1157,9 +1157,9 @@ function ctxRel() { return RelMedicao.contexto(mAtual(), extra.pessoas); }
 function prepararRel() {
   if (!document.getElementById('estiloRel')) { const st = document.createElement('style'); st.id = 'estiloRel'; st.textContent = RelMedicao.CSS; document.head.appendChild(st); }
   // fiscal
-  $('rfTabela').checked = !!relF.comTabela; $('rfTimbre').checked = !!relF.comTimbre;
+  $('rfTabela').checked = !!relF.comTabela; $('rfTimbre').checked = !relF.semTimbre;
   $('rfTabela').onchange = () => { relF.comTabela = $('rfTabela').checked || undefined; sujo = true; desenharRel(false); };
-  $('rfTimbre').onchange = () => { relF.comTimbre = $('rfTimbre').checked || undefined; sujo = true; desenharRel(false); };
+  $('rfTimbre').onchange = () => { relF.semTimbre = !$('rfTimbre').checked || undefined; delete relF.comTimbre; sujo = true; desenharRel(false); };
   // campos curtos (os vazios usam o valor herdado do BM anterior ou o automático, mostrado como dica)
   for (const [id, k] of [['rfPreposto', 'preposto'], ['rfMes', 'mes'], ['rfVigIni', 'vig_ini'], ['rfVigFim', 'vig_fim'], ['rfVinculo', 'vinculo']]) {
     $(id).value = relF[k] || '';

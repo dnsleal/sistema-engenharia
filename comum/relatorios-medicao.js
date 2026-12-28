@@ -104,7 +104,7 @@
     const quem = c.fiscal;
     const cargo = `${(quem && quem.cargo) || 'Fiscal Técnico do Contrato'} nº ${o.num_contrato || '________'}`;
     return `<div class="rm folha fiscal2">
-      ${timbre && r.comTimbre ? `<div class="timbre"><img src="${timbre}" alt="Prefeitura de Cuiabá — Secretaria de Saúde"></div>` : ''}
+      ${timbre && !r.semTimbre ? `<div class="timbre"><img src="${timbre}" alt="Prefeitura de Cuiabá — Secretaria de Saúde"></div>` : ''}
       <table class="g rf">
         <tr class="verde"><td colspan="2">RELATÓRIO DE FISCALIZAÇÃO TÉCNICA DE SERVIÇOS<div class="sub">Preenchimento pelo Fiscal Técnico do Contrato</div></td></tr>
         <tr><td>Contrato nº ${E(o.num_contrato || '________')}</td><td>Vigência do Contrato: ${vi ? data(vi) : '__/__/____'} a ${vf ? data(vf) : '__/__/____'}</td></tr>
